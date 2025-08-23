@@ -17,9 +17,9 @@ const ProductCard = ({ supplement }: ProductCardProps) => {
           <Image
             src={supplement.imageUrl}
             alt={supplement.name}
-            width={400}
-            height={500}
-            className="rounded-t-lg aspect-[4/5] object-cover"
+            width={900}
+            height={1600}
+            className="rounded-t-lg aspect-[9/16] object-cover"
             data-ai-hint="supplement product"
           />
           {supplement.isNew && (

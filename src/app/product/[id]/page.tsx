@@ -35,13 +35,13 @@ export default function ProductPage({ params }: { params: { id: string } }) {
     <div className="px-4 py-8 md:py-12">
       <div className="grid md:grid-cols-2 gap-8 md:gap-12">
         <div className="flex justify-center items-start">
-            <Card className="overflow-hidden w-full max-w-md">
+            <Card className="overflow-hidden w-full max-w-sm">
                 <Image
                     src={imageUrl}
                     alt={name}
-                    width={500}
-                    height={625}
-                    className="object-cover w-full aspect-[4/5]"
+                    width={900}
+                    height={1600}
+                    className="object-cover w-full aspect-[9/16]"
                     data-ai-hint="supplement product"
                     priority
                 />
