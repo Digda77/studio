@@ -6,7 +6,7 @@ const Logo = ({ className }: { className?: string }) => {
         <div className="bg-primary p-2 rounded-lg">
             <Leaf className="text-primary-foreground" size={24} />
         </div>
-      <span className="font-headline text-2xl font-bold text-primary">SuppScan</span>
+      <span className="font-headline text-2xl font-bold text-primary">Nutrify</span>
     </div>
   );
 };

@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: { id: string } }) {
     return { title: 'Product Not Found' };
   }
   return {
-    title: `${supplement.name} by ${supplement.brand} - SuppScan`,
+    title: `${supplement.name} by ${supplement.brand} - Nutrify`,
     description: supplement.description,
   };
 }

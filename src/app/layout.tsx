@@ -5,7 +5,7 @@ import BottomNavbar from '@/components/bottom-navbar';
 import { ThemeProvider } from '@/components/theme-provider';
 
 export const metadata: Metadata = {
-  title: 'SuppScan - Find and Review Supplements',
+  title: 'Nutrify - Find and Review Supplements',
   description: 'Scan, search, and review health supplements. Get community feedback and detailed product information instantly.',
 };
 
