@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
-import Header from '@/components/header';
-import Footer from '@/components/footer';
+import BottomNavbar from '@/components/bottom-navbar';
 
 export const metadata: Metadata = {
   title: 'SuppScan - Find and Review Supplements',
@@ -25,9 +24,8 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased flex flex-col min-h-screen bg-background">
-        <Header />
-        <main className="flex-grow">{children}</main>
-        <Footer />
+        <main className="flex-grow pb-24">{children}</main>
+        <BottomNavbar />
         <Toaster />
       </body>
     </html>

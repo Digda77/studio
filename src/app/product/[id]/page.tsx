@@ -7,6 +7,7 @@ import StarRating from '@/components/star-rating';
 import RatingsHistogram from '@/components/ratings-histogram';
 import ReviewItem from '@/components/review-item';
 import { ReviewForm } from '@/components/review-form';
+import SimpleHeader from '@/components/simple-header';
 
 export async function generateMetadata({ params }: { params: { id: string } }) {
   const supplement = getSupplementById(params.id);
@@ -29,7 +30,9 @@ export default function ProductPage({ params }: { params: { id: string } }) {
   const { id, name, brand, category, imageUrl, description, rating, reviewsCount, reviews } = supplement;
 
   return (
-    <div className="container mx-auto px-4 py-8 md:py-12">
+    <>
+    <SimpleHeader title="Product Details" />
+    <div className="px-4 py-8 md:py-12">
       <div className="grid md:grid-cols-2 gap-8 md:gap-12">
         <div className="flex justify-center items-start">
             <Card className="overflow-hidden w-full max-w-md">
@@ -44,20 +47,20 @@ export default function ProductPage({ params }: { params: { id: string } }) {
                 />
             </Card>
         </div>
-        <div>
+        <div className="px-2">
           <Badge variant="secondary" className="mb-2">{category}</Badge>
-          <h1 className="text-3xl md:text-4xl font-headline font-bold">{name}</h1>
-          <p className="text-xl text-muted-foreground mt-1">{brand}</p>
-          <p className="mt-6 text-lg text-foreground/80">{description}</p>
+          <h1 className="text-2xl md:text-4xl font-headline font-bold">{name}</h1>
+          <p className="text-lg text-muted-foreground mt-1">{brand}</p>
+          <p className="mt-4 text-base text-foreground/80">{description}</p>
           
-          <Card className="mt-8">
+          <Card className="mt-6">
             <CardHeader>
                 <CardTitle>Overall Rating</CardTitle>
             </CardHeader>
             <CardContent>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
                     <div className="flex flex-col items-center sm:items-start">
-                        <span className="text-5xl font-bold">{rating.toFixed(1)}</span>
+                        <span className="text-4xl font-bold">{rating.toFixed(1)}</span>
                         <StarRating rating={rating} />
                         <p className="text-muted-foreground mt-1 text-sm">{reviewsCount} reviews</p>
                     </div>
@@ -72,7 +75,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
 
       <div className="mt-12 md:mt-16 grid md:grid-cols-2 gap-8 md:gap-12">
         <section>
-          <h2 className="text-2xl md:text-3xl font-headline font-bold mb-6">Community Reviews</h2>
+          <h2 className="text-xl md:text-3xl font-headline font-bold mb-6">Community Reviews</h2>
           {reviews.length > 0 ? (
             <div className="space-y-4">
               {reviews.map(review => (
@@ -89,5 +92,6 @@ export default function ProductPage({ params }: { params: { id: string } }) {
         </section>
       </div>
     </div>
+    </>
   );
 }

@@ -10,6 +10,8 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import SimpleHeader from '@/components/simple-header';
 
 const categories: SupplementCategory[] = ['Vitamins', 'Minerals', 'Protein', 'Herbs', 'Other'];
 
@@ -32,66 +34,80 @@ function SearchPageContent() {
     });
   }, [searchQuery, selectedCategory, minRating]);
 
-  return (
-    <div className="container mx-auto px-4 py-8 md:py-12">
-      <div className="text-center mb-8">
-        <h1 className="text-4xl font-headline font-bold tracking-tight">Browse Supplements</h1>
-        <p className="mt-2 text-lg text-muted-foreground">Find exactly what you need.</p>
-      </div>
+  const FilterSheet = () => (
+     <Sheet>
+        <SheetTrigger asChild>
+          <Button variant="outline" size="icon">
+            <Filter />
+          </Button>
+        </SheetTrigger>
+        <SheetContent>
+            <div className="p-4">
+              <h3 className="font-bold text-lg mb-4">Filters</h3>
+              <div className="space-y-4">
+                <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                  <SelectTrigger className="h-12 text-base">
+                    <SelectValue placeholder="All Categories" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Categories</SelectItem>
+                    {categories.map(category => (
+                      <SelectItem key={category} value={category}>{category}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={minRating} onValueChange={setMinRating}>
+                  <SelectTrigger className="h-12 text-base">
+                    <SelectValue placeholder="Any Rating" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Any Rating</SelectItem>
+                    <SelectItem value="4">4 Stars & Up</SelectItem>
+                    <SelectItem value="3">3 Stars & Up</SelectItem>
+                    <SelectItem value="2">2 Stars & Up</SelectItem>
+                    <SelectItem value="1">1 Star & Up</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+        </SheetContent>
+      </Sheet>
+  );
 
-      <Card className="mb-8 p-4 md:p-6 sticky top-20 z-40 bg-card/80 backdrop-blur-lg">
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          <div className="relative md:col-span-3 lg:col-span-2">
+  return (
+    <>
+      <SimpleHeader title="Browse" />
+      <div className="px-4 py-8 md:py-12">
+        <div className="flex gap-2 mb-4">
+          <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input
               type="text"
-              placeholder="Search by name, brand, or barcode..."
+              placeholder="Search..."
               className="pl-10 h-12 text-base"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
-          <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-            <SelectTrigger className="h-12 text-base">
-              <SelectValue placeholder="All Categories" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Categories</SelectItem>
-              {categories.map(category => (
-                <SelectItem key={category} value={category}>{category}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select value={minRating} onValueChange={setMinRating}>
-            <SelectTrigger className="h-12 text-base">
-              <SelectValue placeholder="Any Rating" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Any Rating</SelectItem>
-              <SelectItem value="4">4 Stars & Up</SelectItem>
-              <SelectItem value="3">3 Stars & Up</SelectItem>
-              <SelectItem value="2">2 Stars & Up</SelectItem>
-              <SelectItem value="1">1 Star & Up</SelectItem>
-            </SelectContent>
-          </Select>
+          <FilterSheet />
         </div>
-      </Card>
 
-      <div>
-        {filteredSupplements.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {filteredSupplements.map(supplement => (
-              <ProductCard key={supplement.id} supplement={supplement} />
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-16">
-            <h2 className="text-2xl font-semibold mb-2">No Results Found</h2>
-            <p className="text-muted-foreground">Try adjusting your search or filters.</p>
-          </div>
-        )}
+        <div>
+          {filteredSupplements.length > 0 ? (
+            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              {filteredSupplements.map(supplement => (
+                <ProductCard key={supplement.id} supplement={supplement} />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-16">
+              <h2 className="text-2xl font-semibold mb-2">No Results Found</h2>
+              <p className="text-muted-foreground">Try adjusting your search or filters.</p>
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 

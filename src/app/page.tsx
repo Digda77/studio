@@ -10,6 +10,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel';
+import Logo from '@/components/logo';
 
 export default function Home() {
   const popularSupplements = supplements.filter(s => s.rating >= 4.2).slice(0, 8);
@@ -17,83 +18,75 @@ export default function Home() {
   const forYou = [...supplements].sort(() => 0.5 - Math.random()).slice(0, 8); // Random for demo
 
   return (
-    <div className="container mx-auto px-4 py-8 md:py-12">
-      <section className="text-center mb-12 md:mb-16">
-        <h1 className="text-4xl md:text-6xl font-headline font-bold mb-4 tracking-tight">
-          Find Your Perfect Supplement
-        </h1>
-        <p className="max-w-2xl mx-auto text-lg md:text-xl text-muted-foreground">
-          Scan, search, and get trusted reviews. Making your health journey simpler and more transparent.
-        </p>
-        <div className="mt-8 flex justify-center gap-4">
-          <Button asChild size="lg" className="font-bold">
-            <Link href="/search">Browse Products</Link>
-          </Button>
-          <Button asChild size="lg" variant="outline" className="font-bold">
-            <Link href="/search">Scan a Barcode</Link>
-          </Button>
-        </div>
-      </section>
-      
-      <section className="mb-12 md:mb-16">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl md:text-3xl font-headline font-bold flex items-center gap-2">
-            <Flame className="text-primary" /> Popular Supplements
-          </h2>
-          <Button variant="link" asChild>
-            <Link href="/search?sort=popular">View All <ArrowRight className="ml-1 h-4 w-4" /></Link>
-          </Button>
-        </div>
-        <Carousel
-          opts={{
-            align: 'start',
-            loop: true,
-          }}
-          className="w-full"
-        >
-          <CarouselContent>
-            {popularSupplements.map((supplement) => (
-              <CarouselItem key={supplement.id} className="sm:basis-1/2 md:basis-1/3 lg:basis-1/4">
-                <div className="p-1">
-                  <ProductCard supplement={supplement} />
-                </div>
-              </CarouselItem>
+    <div className="flex flex-col">
+       <header className="p-4 border-b bg-card">
+         <Logo />
+      </header>
+      <div className="px-4 py-8 md:py-12">
+        <section className="text-center mb-12 md:mb-16">
+          <h1 className="text-3xl md:text-5xl font-headline font-bold mb-4 tracking-tight">
+            Find Your Perfect Supplement
+          </h1>
+          <p className="max-w-2xl mx-auto text-base md:text-lg text-muted-foreground">
+            Scan, search, and get trusted reviews.
+          </p>
+        </section>
+        
+        <section className="mb-12 md:mb-16">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl md:text-2xl font-headline font-bold flex items-center gap-2">
+              <Flame className="text-primary" /> Popular
+            </h2>
+            <Button variant="link" asChild>
+              <Link href="/search?sort=popular">View All <ArrowRight className="ml-1 h-4 w-4" /></Link>
+            </Button>
+          </div>
+          <Carousel
+            opts={{
+              align: 'start',
+            }}
+            className="w-full"
+          >
+            <CarouselContent className="-ml-2">
+              {popularSupplements.map((supplement) => (
+                <CarouselItem key={supplement.id} className="basis-2/3 sm:basis-1/2 md:basis-1/3 lg:basis-1/4 pl-2">
+                    <ProductCard supplement={supplement} />
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+          </Carousel>
+        </section>
+
+        <section className="mb-12 md:mb-16">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl md:text-2xl font-headline font-bold flex items-center gap-2">
+              <Sparkles className="text-primary" /> New Arrivals
+            </h2>
+            <Button variant="link" asChild>
+              <Link href="/search?sort=new">View All <ArrowRight className="ml-1 h-4 w-4" /></Link>
+            </Button>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {newArrivals.slice(0,4).map(supplement => (
+              <ProductCard key={supplement.id} supplement={supplement} />
             ))}
-          </CarouselContent>
-          <CarouselPrevious className="hidden md:flex" />
-          <CarouselNext className="hidden md:flex" />
-        </Carousel>
-      </section>
+          </div>
+        </section>
 
-      <section className="mb-12 md:mb-16">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl md:text-3xl font-headline font-bold flex items-center gap-2">
-            <Sparkles className="text-primary" /> New Arrivals
-          </h2>
-          <Button variant="link" asChild>
-            <Link href="/search?sort=new">View All <ArrowRight className="ml-1 h-4 w-4" /></Link>
-          </Button>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-          {newArrivals.slice(0,4).map(supplement => (
-            <ProductCard key={supplement.id} supplement={supplement} />
-          ))}
-        </div>
-      </section>
-
-      <section>
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl md:text-3xl font-headline font-bold">For You</h2>
-          <Button variant="link" asChild>
-            <Link href="/search">View All <ArrowRight className="ml-1 h-4 w-4" /></Link>
-          </Button>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-          {forYou.slice(0,4).map(supplement => (
-            <ProductCard key={supplement.id} supplement={supplement} />
-          ))}
-        </div>
-      </section>
+        <section>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl md:text-2xl font-headline font-bold">For You</h2>
+            <Button variant="link" asChild>
+              <Link href="/search">View All <ArrowRight className="ml-1 h-4 w-4" /></Link>
+            </Button>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {forYou.slice(0,4).map(supplement => (
+              <ProductCard key={supplement.id} supplement={supplement} />
+            ))}
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
