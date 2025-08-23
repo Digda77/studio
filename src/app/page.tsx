@@ -24,7 +24,7 @@ export default function Home() {
          <Logo />
          <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Button variant="ghost" size="icon" asChild>
+            <Button variant="outline" size="icon" asChild>
                 <Link href="#">
                     <User />
                     <span className="sr-only">Profile</span>
