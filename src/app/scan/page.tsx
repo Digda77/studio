@@ -20,6 +20,7 @@ export default function ScanPage() {
   useEffect(() => {
     codeReaderRef.current = new BrowserMultiFormatReader();
     let stream: MediaStream | null = null;
+    let timeoutId: NodeJS.Timeout | null = null;
 
     const getCameraPermission = async () => {
       try {
@@ -28,13 +29,8 @@ export default function ScanPage() {
 
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
-          // Wait for the video to be ready to play
-          videoRef.current.oncanplay = () => {
-            if (videoRef.current) {
-                videoRef.current.play();
-                setIsScanning(true);
-            }
-          }
+          await videoRef.current.play();
+          setIsScanning(true);
         }
       } catch (error) {
         console.error('Error accessing camera:', error);
@@ -50,23 +46,29 @@ export default function ScanPage() {
     getCameraPermission();
 
     return () => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
       if (stream) {
         stream.getTracks().forEach(track => track.stop());
       }
-      codeReaderRef.current?.reset();
+      if (codeReaderRef.current) {
+        codeReaderRef.current.reset();
+      }
     };
   }, [toast]);
   
   const decodeBarcode = useCallback(async () => {
-    if (!videoRef.current || !codeReaderRef.current) return;
+    if (!videoRef.current || !codeReaderRef.current || videoRef.current.readyState < 2) return;
 
     try {
       const result = await codeReaderRef.current.decodeFromVideoElement(videoRef.current);
       if (result) {
         console.log(`Barcode detected: ${result.getText()}`);
         setIsScanning(false);
-        // Ensure reset is called before navigating away
-        codeReaderRef.current.reset();
+        if (codeReaderRef.current) {
+            codeReaderRef.current.reset();
+        }
         router.push(`/search?q=${result.getText()}`);
       }
     } catch (err) {
