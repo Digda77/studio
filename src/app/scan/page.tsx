@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect, useCallback } from 'react';
@@ -14,50 +15,30 @@ export default function ScanPage() {
   const { toast } = useToast();
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [isScanning, setIsScanning] = useState(false);
-  const codeReaderRef = useRef<BrowserMultiFormatReader | null>(null);
 
-  const stopScan = useCallback(() => {
-    if (codeReaderRef.current) {
+  // Use a ref to hold the reader instance to prevent it from being re-created on every render
+  const codeReaderRef = useRef(new BrowserMultiFormatReader());
+
+  const cleanup = useCallback(() => {
+      // Reset the reader
       codeReaderRef.current.reset();
-      codeReaderRef.current = null;
-    }
-    if (videoRef.current?.srcObject) {
-      const stream = videoRef.current.srcObject as MediaStream;
-      stream.getTracks().forEach((track) => track.stop());
-      videoRef.current.srcObject = null;
-    }
-    setIsScanning(false);
+      // Stop all video tracks
+      if (videoRef.current?.srcObject) {
+          const stream = videoRef.current.srcObject as MediaStream;
+          stream.getTracks().forEach((track) => track.stop());
+          videoRef.current.srcObject = null;
+      }
   }, []);
-  
-  const startScan = useCallback(async (videoEl: HTMLVideoElement, reader: BrowserMultiFormatReader) => {
-    try {
-      await reader.decodeFromVideoElement(videoEl, (result, error) => {
-        if (result) {
-          stopScan();
-          router.push(`/search?q=${result.getText()}`);
-        }
-        if (error && !(error instanceof NotFoundException)) {
-          console.error('Barcode decoding error:', error);
-        }
-      });
-    } catch (err) {
-      console.error('DecodeFromVideoElement error:', err);
-      toast({
-        variant: 'destructive',
-        title: 'Scanner Error',
-        description: 'An unexpected error occurred while scanning.',
-      });
-    }
-  }, [router, stopScan, toast]);
-  
+
   useEffect(() => {
-    let reader: BrowserMultiFormatReader | null = null;
     let isMounted = true;
 
-    const initScanner = async () => {
+    const startScanner = async () => {
+      if (!videoRef.current) return;
+
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-        if (!isMounted || !videoRef.current) {
+        if (!isMounted) {
           stream.getTracks().forEach(track => track.stop());
           return;
         }
@@ -65,14 +46,35 @@ export default function ScanPage() {
         setHasCameraPermission(true);
         videoRef.current.srcObject = stream;
         
-        await videoRef.current.play();
+        // This event listener ensures we only start decoding after the video is ready to play
+        videoRef.current.onloadedmetadata = async () => {
+          if (!videoRef.current || !isMounted) return;
+          try {
+            await videoRef.current.play();
+            if (!isMounted) return;
 
-        if (!isMounted) return;
-
-        reader = new BrowserMultiFormatReader();
-        codeReaderRef.current = reader;
-        setIsScanning(true);
-        startScan(videoRef.current, reader);
+            setIsScanning(true);
+            
+            // Start decoding from the video element
+            await codeReaderRef.current.decodeFromVideoElement(videoRef.current, (result, error) => {
+              if (!isMounted) return;
+              if (result) {
+                // A barcode was found!
+                cleanup();
+                router.push(`/search?q=${result.getText()}`);
+              }
+              if (error && !(error instanceof NotFoundException)) {
+                console.error('Barcode decoding error:', error);
+                // Optionally show a non-intrusive error to the user
+              }
+            });
+          } catch (playError) {
+              // Ignore play interruption errors, as they are common during navigation or re-renders
+              if ((playError as DOMException).name !== 'AbortError') {
+                  console.error("Error playing video:", playError);
+              }
+          }
+        };
 
       } catch (error) {
         if (!isMounted) return;
@@ -86,19 +88,14 @@ export default function ScanPage() {
       }
     };
 
-    initScanner();
+    startScanner();
 
+    // The cleanup function will run when the component unmounts
     return () => {
       isMounted = false;
-      if (reader) {
-        reader.reset();
-      }
-      if (videoRef.current?.srcObject) {
-        const stream = videoRef.current.srcObject as MediaStream;
-        stream.getTracks().forEach((track) => track.stop());
-      }
+      cleanup();
     };
-  }, [startScan, toast]);
+  }, [router, toast, cleanup]);
 
 
   return (
