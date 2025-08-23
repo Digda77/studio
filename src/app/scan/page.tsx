@@ -20,7 +20,6 @@ export default function ScanPage() {
   useEffect(() => {
     codeReaderRef.current = new BrowserMultiFormatReader();
     let stream: MediaStream | null = null;
-    let timeoutId: NodeJS.Timeout | null = null;
 
     const getCameraPermission = async () => {
       try {
@@ -46,9 +45,6 @@ export default function ScanPage() {
     getCameraPermission();
 
     return () => {
-      if (timeoutId) {
-        clearTimeout(timeoutId);
-      }
       if (stream) {
         stream.getTracks().forEach(track => track.stop());
       }
@@ -132,4 +128,3 @@ export default function ScanPage() {
     </>
   );
 }
-
