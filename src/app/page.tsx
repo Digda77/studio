@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, Flame, Sparkles } from 'lucide-react';
+import { ArrowRight, Flame, Sparkles, User } from 'lucide-react';
 import { supplements } from '@/lib/mock-data';
 import ProductCard from '@/components/product-card';
 import { Button } from '@/components/ui/button';
@@ -22,7 +22,15 @@ export default function Home() {
     <div className="flex flex-col">
        <header className="p-4 border-b bg-card flex justify-between items-center">
          <Logo />
-         <ThemeToggle />
+         <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Button variant="ghost" size="icon" asChild>
+                <Link href="#">
+                    <User />
+                    <span className="sr-only">Profile</span>
+                </Link>
+            </Button>
+         </div>
       </header>
       <div className="px-4 py-8 md:py-12">
         <section className="text-center mb-12 md:mb-16">
