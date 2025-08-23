@@ -1,9 +1,9 @@
-import type { Supplement, Review } from '@/types';
+import type { Supplement, Review, ReviewRatings } from '@/types';
 
 const reviews: Record<string, Review[]> = {
   '1': [
-    { id: 'r1-1', author: 'Jane Doe', avatarUrl: 'https://i.pravatar.cc/48?u=1', rating: 5, title: 'Excellent Product!', text: 'This whey protein tastes great and mixes very well. I have seen great results in my muscle recovery.', date: '2023-10-15', isFlagged: false },
-    { id: 'r1-2', author: 'John Smith', avatarUrl: 'https://i.pravatar.cc/48?u=2', rating: 4, title: 'Good, but a bit sweet', text: 'Overall a solid protein powder. The chocolate flavor is a little too sweet for my liking, but it gets the job done.', date: '2023-10-12' },
+    { id: 'r1-1', author: 'Jane Doe', avatarUrl: 'https://i.pravatar.cc/48?u=1', rating: { price: 5, taste: 4, quality: 5 }, title: 'Excellent Product!', text: 'This whey protein tastes great and mixes very well. I have seen great results in my muscle recovery.', date: '2023-10-15', isFlagged: false },
+    { id: 'r1-2', author: 'John Smith', avatarUrl: 'https://i.pravatar.cc/48?u=2', rating: { price: 4, taste: 3, quality: 4 }, title: 'Good, but a bit sweet', text: 'Overall a solid protein powder. The chocolate flavor is a little too sweet for my liking, but it gets the job done.', date: '2023-10-12' },
   ],
   '2': [
     { id: 'r2-1', author: 'Emily White', avatarUrl: 'https://i.pravatar.cc/48?u=3', rating: 5, title: 'My daily essential', text: 'I take this every day and feel a noticeable difference in my energy levels. Highly recommend.', date: '2023-09-20' },
@@ -31,6 +31,24 @@ const reviews: Record<string, Review[]> = {
   ],
 };
 
+const calculateOverallRating = (reviews: Review[]): number => {
+    if (reviews.length === 0) return 0;
+    let totalStars = 0;
+    let totalRatings = 0;
+    reviews.forEach(review => {
+        if (typeof review.rating === 'number') {
+            totalStars += review.rating;
+            totalRatings += 1;
+        } else if (typeof review.rating === 'object') {
+            const { price, taste, quality } = review.rating;
+            totalStars += (price + taste + quality) / 3;
+            totalRatings += 1;
+        }
+    });
+    return totalRatings > 0 ? totalStars / totalRatings : 0;
+};
+
+
 export const supplements: Supplement[] = [
   {
     id: '1',
@@ -38,8 +56,6 @@ export const supplements: Supplement[] = [
     brand: 'Optimum Nutrition',
     category: 'Protein',
     imageUrl: 'https://placehold.co/400x400.png',
-    rating: 4.5,
-    reviewsCount: 2,
     description: 'The world\'s best-selling whey protein. It delivers 24g of whey protein to support muscle growth. After training, your body uses protein to help repair and rebuild muscle fibers.',
     reviews: reviews['1'],
     barcode: '748927053355',
@@ -50,8 +66,6 @@ export const supplements: Supplement[] = [
     brand: 'NOW Foods',
     category: 'Vitamins',
     imageUrl: 'https://placehold.co/400x400.png',
-    rating: 5,
-    reviewsCount: 1,
     description: 'High-potency Vitamin D3 softgels that help maintain strong bones and support the immune system. Derived from lanolin.',
     reviews: reviews['2'],
     isNew: true,
@@ -63,8 +77,6 @@ export const supplements: Supplement[] = [
     brand: 'Myprotein',
     category: 'Other',
     imageUrl: 'https://placehold.co/400x400.png',
-    rating: 4.7,
-    reviewsCount: 3,
     description: 'One of the most highly researched forms of creatine in the world — our hard-hitting powder is scientifically proven to increase physical performance.',
     reviews: reviews['3'],
     barcode: '5056104506822',
@@ -75,8 +87,6 @@ export const supplements: Supplement[] = [
     brand: 'Amazing Grass',
     category: 'Herbs',
     imageUrl: 'https://placehold.co/400x400.png',
-    rating: 3.0,
-    reviewsCount: 1,
     description: 'A powerful blend of nutritious greens, phytonutrient-packed fruits, and vegetables, digestive enzymes and probiotics.',
     reviews: reviews['4'],
     barcode: '829835000010',
@@ -87,8 +97,6 @@ export const supplements: Supplement[] = [
     brand: 'Nordic Naturals',
     category: 'Minerals',
     imageUrl: 'https://placehold.co/400x400.png',
-    rating: 5,
-    reviewsCount: 2,
     description: 'The perfect Omega-3 formula for everyday wellness. Supports heart and brain health. Fresh, pure, and effective.',
     reviews: reviews['5'],
     isNew: true,
@@ -100,8 +108,6 @@ export const supplements: Supplement[] = [
     brand: 'Himalaya',
     category: 'Herbs',
     imageUrl: 'https://placehold.co/400x400.png',
-    rating: 4.0,
-    reviewsCount: 1,
     description: 'Promotes stress relief and calmness. Supports your stress and energy levels. USDA certified organic, Non-GMO.',
     reviews: reviews['6'],
     barcode: '605069002015',
@@ -112,8 +118,6 @@ export const supplements: Supplement[] = [
     brand: 'Optimum Nutrition',
     category: 'Other',
     imageUrl: 'https://placehold.co/400x400.png',
-    rating: 4.8,
-    reviewsCount: 1,
     description: 'Unique combination of Aminos and Caffeine. Mix up Essential Amino Energy anytime you want a fruit flavored or coffee house inspired boost of energy and alertness.',
     reviews: reviews['7'],
     barcode: '748927029992',
@@ -124,14 +128,12 @@ export const supplements: Supplement[] = [
     brand: 'BulkSupplements',
     category: 'Protein',
     imageUrl: 'https://placehold.co/400x400.png',
-    rating: 4.2,
-    reviewsCount: 1,
     description: 'Branched-Chain Amino Acids (BCAAs) are essential amino acids that have a similar structure. They are Leucine, Isoleucine, and Valine.',
     reviews: reviews['8'],
     isNew: true,
     barcode: '849432007683',
   },
-];
+].map(s => ({...s, rating: calculateOverallRating(s.reviews), reviewsCount: s.reviews.length}));
 
 export const getSupplementById = (id: string): Supplement | undefined => {
   return supplements.find(s => s.id === id);

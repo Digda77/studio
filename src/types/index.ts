@@ -1,8 +1,14 @@
+export interface ReviewRatings {
+  price: number;
+  taste: number;
+  quality: number;
+}
+
 export interface Review {
   id: string;
   author: string;
   avatarUrl: string;
-  rating: number;
+  rating: number | ReviewRatings; // Can be a single number or detailed ratings
   title: string;
   text: string;
   date: string;
@@ -18,7 +24,7 @@ export interface Supplement {
   brand: string;
   category: SupplementCategory;
   imageUrl: string;
-  rating: number;
+  rating: number; // This will be the overall average rating
   reviewsCount: number;
   description: string;
   reviews: Review[];

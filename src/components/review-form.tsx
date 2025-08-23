@@ -16,12 +16,21 @@ import { cn } from '@/lib/utils';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from './ui/form';
 
 const reviewSchema = z.object({
-  rating: z.number().min(1, 'Please select a rating').max(5),
+  price: z.number().min(1, 'Please rate the price/performance').max(5),
+  taste: z.number().min(1, 'Please rate the taste').max(5),
+  quality: z.number().min(1, 'Please rate the quality').max(5),
   title: z.string().min(3, "Title must be at least 3 characters").max(100),
   text: z.string().min(10, "Review must be at least 10 characters").max(2000),
 });
 
 type ReviewFormValues = z.infer<typeof reviewSchema>;
+
+const RATING_CRITERIA = [
+  { id: 'price', label: 'Preis/Leistung' },
+  { id: 'taste', label: 'Geschmack' },
+  { id: 'quality', label: 'Qualität' },
+] as const;
+
 
 interface ReviewFormProps {
   productId: string;
@@ -35,14 +44,16 @@ export const ReviewForm = ({ productId }: ReviewFormProps) => {
   const form = useForm<ReviewFormValues>({
     resolver: zodResolver(reviewSchema),
     defaultValues: {
-      rating: 0,
+      price: 0,
+      taste: 0,
+      quality: 0,
       title: '',
       text: '',
     },
   });
 
   const { formState: { isSubmitting }, setValue, watch } = form;
-  const ratingValue = watch('rating');
+  const watchedRatings = watch(['price', 'taste', 'quality']);
 
   useEffect(() => {
     if (formState?.message) {
@@ -58,8 +69,8 @@ export const ReviewForm = ({ productId }: ReviewFormProps) => {
     }
   }, [formState, toast, form]);
   
-  const handleRating = (rate: number) => {
-    setValue('rating', rate, { shouldValidate: true });
+  const handleRating = (criteria: keyof ReviewFormValues, rate: number) => {
+    setValue(criteria, rate, { shouldValidate: true });
   };
 
   const formWithProductId = (data: FormData) => {
@@ -75,30 +86,35 @@ export const ReviewForm = ({ productId }: ReviewFormProps) => {
       <CardContent>
         <Form {...form}>
           <form action={formWithProductId} className="space-y-6">
-            <FormField
-              control={form.control}
-              name="rating"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Your Rating</FormLabel>
-                  <FormControl>
-                    <div className="flex items-center gap-2">
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <Star
-                          key={star}
-                          className={cn(
-                            'w-8 h-8 cursor-pointer transition-colors',
-                            star <= ratingValue ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'
-                          )}
-                          onClick={() => handleRating(star)}
-                        />
-                      ))}
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="space-y-4">
+              {RATING_CRITERIA.map((criterion, index) => (
+                <FormField
+                  key={criterion.id}
+                  control={form.control}
+                  name={criterion.id}
+                  render={() => (
+                    <FormItem>
+                      <FormLabel>{criterion.label}</FormLabel>
+                      <FormControl>
+                        <div className="flex items-center gap-2">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <Star
+                              key={star}
+                              className={cn(
+                                'w-8 h-8 cursor-pointer transition-colors',
+                                star <= watchedRatings[index] ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'
+                              )}
+                              onClick={() => handleRating(criterion.id, star)}
+                            />
+                          ))}
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              ))}
+            </div>
 
             <FormField
                 control={form.control}
@@ -128,7 +144,9 @@ export const ReviewForm = ({ productId }: ReviewFormProps) => {
                 )}
             />
             
-            <input type="hidden" name="rating" value={ratingValue} />
+            <input type="hidden" name="price" value={watchedRatings[0]} />
+            <input type="hidden" name="taste" value={watchedRatings[1]} />
+            <input type="hidden" name="quality" value={watchedRatings[2]} />
 
             <Button type="submit" disabled={isSubmitting} className="w-full md:w-auto">
               {isSubmitting ? 'Submitting...' : <>Submit Review <Send className="ml-2 h-4 w-4" /></>}

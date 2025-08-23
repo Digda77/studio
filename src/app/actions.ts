@@ -5,7 +5,9 @@ import { moderateReview } from '@/ai/flows/moderate-reviews';
 import { revalidatePath } from 'next/cache';
 
 const reviewSchema = z.object({
-  rating: z.coerce.number().min(1).max(5),
+  price: z.coerce.number().min(1).max(5),
+  taste: z.coerce.number().min(1).max(5),
+  quality: z.coerce.number().min(1).max(5),
   title: z.string().min(3, "Title must be at least 3 characters").max(100),
   text: z.string().min(10, "Review must be at least 10 characters").max(2000),
   productId: z.string(),
@@ -23,7 +25,9 @@ export type FormState = {
   message: string;
   type: 'success' | 'error' | 'warning';
   errors?: {
-    rating?: string[];
+    price?: string[];
+    taste?: string[];
+    quality?: string[];
     title?: string[];
     text?: string[];
   };
@@ -34,7 +38,9 @@ export async function submitReviewAction(
   formData: FormData
 ): Promise<FormState> {
   const rawData = {
-    rating: formData.get('rating'),
+    price: formData.get('price'),
+    taste: formData.get('taste'),
+    quality: formData.get('quality'),
     title: formData.get('title'),
     text: formData.get('text'),
     productId: formData.get('productId'),
@@ -50,18 +56,25 @@ export async function submitReviewAction(
     };
   }
 
-  const { text, productId } = validatedFields.data;
+  const { text, productId, price, taste, quality } = validatedFields.data;
 
   try {
     const moderationResult = await moderateReview({
       reviewText: text,
       guidelines: REVIEW_GUIDELINES,
     });
+    
+    const reviewData = {
+        rating: { price, taste, quality },
+        title: validatedFields.data.title,
+        text: validatedFields.data.text,
+        productId: validatedFields.data.productId,
+    };
 
     // In a real app, you would save the review to a database here.
-    // e.g., db.reviews.create({ ...validatedFields.data, isFlagged: moderationResult.isFlagged, flaggingReason: moderationResult.flaggingReason });
+    // e.g., db.reviews.create({ ...reviewData, isFlagged: moderationResult.isFlagged, flaggingReason: moderationResult.flaggingReason });
     // For this demo, we'll just log the result.
-    console.log('New review submitted (not saved):', { ...validatedFields.data, ...moderationResult });
+    console.log('New review submitted (not saved):', { ...reviewData, ...moderationResult });
 
     revalidatePath(`/product/${productId}`);
 

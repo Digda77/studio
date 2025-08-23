@@ -2,10 +2,38 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import StarRating from './star-rating';
 import { Bot, AlertTriangle } from 'lucide-react';
-import type { Review } from '@/types';
+import type { Review, ReviewRatings } from '@/types';
 
 interface ReviewItemProps {
   review: Review;
+}
+
+const renderRating = (rating: number | ReviewRatings) => {
+    if (typeof rating === 'number') {
+        return <StarRating rating={rating} />
+    }
+    const overallRating = (rating.price + rating.taste + rating.quality) / 3;
+
+    return (
+        <div className="flex flex-col gap-2">
+             <div className="flex items-center gap-2">
+                <span className="font-semibold text-sm w-28">Overall:</span>
+                <StarRating rating={overallRating} />
+            </div>
+            <div className="flex items-center gap-2">
+                <span className="font-semibold text-sm w-28">Preis/Leistung:</span>
+                <StarRating rating={rating.price} />
+            </div>
+             <div className="flex items-center gap-2">
+                <span className="font-semibold text-sm w-28">Geschmack:</span>
+                <StarRating rating={rating.taste} />
+            </div>
+             <div className="flex items-center gap-2">
+                <span className="font-semibold text-sm w-28">Qualität:</span>
+                <StarRating rating={rating.quality} />
+            </div>
+        </div>
+    )
 }
 
 const ReviewItem = ({ review }: ReviewItemProps) => {
@@ -18,12 +46,14 @@ const ReviewItem = ({ review }: ReviewItemProps) => {
         <AvatarFallback>{authorInitials}</AvatarFallback>
       </Avatar>
       <div className="flex-1">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between">
           <div>
             <h4 className="font-semibold text-lg">{review.author}</h4>
             <p className="text-sm text-muted-foreground">{new Date(review.date).toLocaleDateString()}</p>
           </div>
-          <StarRating rating={review.rating} />
+          <div className="mt-2 sm:mt-0">
+             {renderRating(review.rating)}
+          </div>
         </div>
         <div className="mt-4">
             <h5 className="font-bold text-base mb-1">{review.title}</h5>
