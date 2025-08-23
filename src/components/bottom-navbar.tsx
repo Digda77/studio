@@ -2,37 +2,48 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Search, ScanLine, User } from 'lucide-react';
+import { Home, Search, ScanLine, User, Heart } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from './ui/button';
 
 const navLinks = [
   { href: '/', label: 'Home', icon: Home },
   { href: '/search', label: 'Search', icon: Search },
+  { href: '/wishlist', label: 'Wishlist', icon: Heart },
+  { href: '#', label: 'Profile', icon: User },
 ];
 
-const BottomNavbar = () => {
+const NavLink = ({ href, label, icon: Icon }: typeof navLinks[number]) => {
   const pathname = usePathname();
+  const isActive = (pathname === '/' && href === '/') || (href !== '/' && pathname.startsWith(href));
+
+  return (
+    <Link href={href} className="flex-1">
+      <div
+        className={cn(
+          'flex flex-col items-center gap-1 p-2 transition-colors',
+          isActive ? 'text-primary' : 'text-muted-foreground hover:text-primary'
+        )}
+      >
+        <Icon className="h-6 w-6" />
+        <span className="text-xs font-medium">{label}</span>
+      </div>
+    </Link>
+  );
+};
+
+
+const BottomNavbar = () => {
+  const leftLinks = navLinks.slice(0, 2);
+  const rightLinks = navLinks.slice(2);
 
   return (
     <div className="fixed bottom-0 left-0 right-0 h-20 bg-card border-t z-50">
       <div className="flex justify-around items-center h-full max-w-lg mx-auto">
-        {navLinks.map(({ href, label, icon: Icon }) => {
-          const isActive = (pathname === '/' && href === '/') || (pathname.startsWith(href) && href !== '/');
-          return (
-            <Link key={href} href={href} className="flex-1">
-              <div
-                className={cn(
-                  'flex flex-col items-center gap-1 p-2 transition-colors',
-                  isActive ? 'text-primary' : 'text-muted-foreground hover:text-primary'
-                )}
-              >
-                <Icon className="h-6 w-6" />
-                <span className="text-xs font-medium">{label}</span>
-              </div>
-            </Link>
-          );
-        })}
+        {leftLinks.map(link => (
+          <NavLink key={link.href} {...link} />
+        ))}
+        
         <div className="flex-1 flex justify-center items-center">
             <Button size="icon" className="w-16 h-16 rounded-full -translate-y-6 shadow-lg" asChild>
                 <Link href="/scan">
@@ -41,12 +52,10 @@ const BottomNavbar = () => {
                 </Link>
             </Button>
         </div>
-        <Link href="#" className="flex-1">
-            <div className="flex flex-col items-center gap-1 p-2 text-muted-foreground hover:text-primary">
-                <User className="h-6 w-6" />
-                <span className="text-xs font-medium">Profile</span>
-            </div>
-        </Link>
+
+        {rightLinks.map(link => (
+          <NavLink key={link.href} {...link} />
+        ))}
       </div>
     </div>
   );

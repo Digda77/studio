@@ -1,6 +1,8 @@
+'use client';
+
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { getSupplementById } from '@/lib/mock-data';
+import { getSupplementById, supplements } from '@/lib/mock-data';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import StarRating from '@/components/star-rating';
@@ -8,24 +10,27 @@ import RatingsHistogram from '@/components/ratings-histogram';
 import ReviewItem from '@/components/review-item';
 import { ReviewForm } from '@/components/review-form';
 import SimpleHeader from '@/components/simple-header';
-
-export async function generateMetadata({ params }: { params: { id: string } }) {
-  const supplement = getSupplementById(params.id);
-  if (!supplement) {
-    return { title: 'Product Not Found' };
-  }
-  return {
-    title: `${supplement.name} by ${supplement.brand} - Nutrify`,
-    description: supplement.description,
-  };
-}
+import { Button } from '@/components/ui/button';
+import { Heart } from 'lucide-react';
+import { useWishlist } from '@/hooks/use-wishlist';
 
 export default function ProductPage({ params }: { params: { id: string } }) {
+  const { wishlist, addToWishlist, removeFromWishlist } = useWishlist();
   const supplement = getSupplementById(params.id);
 
   if (!supplement) {
     notFound();
   }
+  
+  const isWishlisted = wishlist.includes(supplement.id);
+
+  const handleWishlistToggle = () => {
+    if (isWishlisted) {
+      removeFromWishlist(supplement.id);
+    } else {
+      addToWishlist(supplement.id);
+    }
+  };
 
   const { id, name, brand, category, imageUrl, description, rating, reviewsCount, reviews } = supplement;
 
@@ -34,7 +39,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
     <SimpleHeader title="Product Details" />
     <div className="px-4 py-8 md:py-12">
       <div className="grid md:grid-cols-2 gap-8 md:gap-12">
-        <div className="flex justify-center items-start">
+        <div className="flex flex-col items-center gap-4">
             <Card className="overflow-hidden w-full max-w-sm">
                 <Image
                     src={imageUrl}
@@ -46,6 +51,14 @@ export default function ProductPage({ params }: { params: { id: string } }) {
                     priority
                 />
             </Card>
+             <Button 
+              variant={isWishlisted ? 'default' : 'outline'} 
+              onClick={handleWishlistToggle}
+              className="w-full max-w-sm"
+            >
+              <Heart className={`mr-2 h-5 w-5 ${isWishlisted ? 'fill-current' : ''}`} />
+              {isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
+            </Button>
         </div>
         <div className="px-2">
           <Badge variant="secondary" className="mb-2">{category}</Badge>
