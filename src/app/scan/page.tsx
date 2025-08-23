@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, useEffect, useCallback } from 'react';
@@ -8,6 +7,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { Videotape } from 'lucide-react';
 import SimpleHeader from '@/components/simple-header';
+import { supplements } from '@/lib/mock-data';
 
 export default function ScanPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -64,12 +64,22 @@ export default function ScanPage() {
 
           if (result) {
             cleanup();
-            router.push(`/search?q=${result.getText()}`);
+            const scannedCode = result.getText();
+            const foundSupplement = supplements.find(s => s.barcode === scannedCode);
+            if (foundSupplement) {
+              router.push(`/product/${foundSupplement.id}`);
+            } else {
+              toast({
+                variant: 'destructive',
+                title: 'Product Not Found',
+                description: `No supplement found with barcode: ${scannedCode}`,
+              });
+              // restart scanner
+              startScanner();
+            }
           }
 
           if (error && !(error instanceof NotFoundException)) {
-            // This can happen if the video stream ends abruptly or scanning is interrupted.
-            // We can log it but often don't need to show it to the user unless it's persistent.
             console.error('Barcode decoding error:', error);
           }
         });
@@ -87,7 +97,7 @@ export default function ScanPage() {
              title: 'Camera Access Denied',
              description: 'Please enable camera permissions in your browser settings to use the scanner.',
            });
-        } else if (error.name !== 'AbortError') { // AbortError is expected on cleanup/navigation
+        } else if (error.name !== 'AbortError') { 
           setHasCameraPermission(false);
           toast({
             variant: 'destructive',
