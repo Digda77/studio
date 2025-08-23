@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useFormState } from 'react-dom';
+import { useEffect, useState, useActionState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -37,8 +36,7 @@ interface ReviewFormProps {
 }
 
 export const ReviewForm = ({ productId }: ReviewFormProps) => {
-  const [initialState, setInitialState] = useState<FormState>(null);
-  const [formState, formAction] = useFormState(submitReviewAction, initialState);
+  const [formState, formAction] = useActionState(submitReviewAction, null);
   const { toast } = useToast();
 
   const form = useForm<ReviewFormValues>({
