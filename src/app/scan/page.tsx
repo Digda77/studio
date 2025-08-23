@@ -31,77 +31,77 @@ export default function ScanPage() {
     setIsScanning(false);
   }, []);
 
-  const startScanner = useCallback(async () => {
+  const startScanner = () => {
     setScannerStarted(true);
-    if (!videoRef.current) {
-      return;
-    }
+  };
 
-    try {
-      // Initialize code reader
-      codeReaderRef.current = new BrowserMultiFormatReader();
-
-      // Get camera stream
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-      setHasCameraPermission(true);
-
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-        setIsScanning(true);
-
-        // Start decoding
-        await codeReaderRef.current.decodeFromVideoElement(videoRef.current, (result, error) => {
-          if (result) {
-            cleanup();
-            const scannedCode = result.getText();
-            const foundSupplement = supplements.find(s => s.barcode === scannedCode);
-            if (foundSupplement) {
-              router.push(`/product/${foundSupplement.id}`);
-            } else {
-              toast({
-                variant: 'destructive',
-                title: 'Product Not Found',
-                description: `No supplement found with barcode: ${scannedCode}`,
-              });
-              router.push('/search'); // Or stay on the page and allow retry
-            }
-          }
-
-          if (error && !(error instanceof NotFoundException)) {
-            console.error('Barcode decoding error:', error);
-          }
-        });
-      }
-    } catch (err) {
-      console.error('Error in scanner setup:', err);
-      const error = err as Error;
-
-      if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
-         setHasCameraPermission(false);
-         toast({
-           variant: 'destructive',
-           title: 'Camera Access Denied',
-           description: 'Please enable camera permissions in your browser settings to use the scanner.',
-         });
-      } else {
-        setHasCameraPermission(false);
-        toast({
-          variant: 'destructive',
-          title: 'Camera Error',
-          description: 'Could not initialize the camera. Please ensure it is not in use by another application.',
-        });
-      }
-      setScannerStarted(false); // Allow user to try again
-    }
-  }, [cleanup, router, toast]);
-
-  // Effect for cleanup on unmount
   useEffect(() => {
+    const initializeScanner = async () => {
+      if (!scannerStarted || !videoRef.current) {
+        return;
+      }
+
+      try {
+        codeReaderRef.current = new BrowserMultiFormatReader();
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        setHasCameraPermission(true);
+
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          await videoRef.current.play();
+          setIsScanning(true);
+
+          await codeReaderRef.current.decodeFromVideoElement(videoRef.current, (result, error) => {
+            if (result) {
+              cleanup();
+              const scannedCode = result.getText();
+              const foundSupplement = supplements.find(s => s.barcode === scannedCode);
+              if (foundSupplement) {
+                router.push(`/product/${foundSupplement.id}`);
+              } else {
+                toast({
+                  variant: 'destructive',
+                  title: 'Product Not Found',
+                  description: `No supplement found with barcode: ${scannedCode}`,
+                });
+                router.push('/search');
+              }
+            }
+
+            if (error && !(error instanceof NotFoundException)) {
+              console.error('Barcode decoding error:', error);
+            }
+          });
+        }
+      } catch (err) {
+        console.error('Error in scanner setup:', err);
+        const error = err as Error;
+
+        if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+           setHasCameraPermission(false);
+           toast({
+             variant: 'destructive',
+             title: 'Camera Access Denied',
+             description: 'Please enable camera permissions in your browser settings to use the scanner.',
+           });
+        } else {
+          setHasCameraPermission(false);
+          toast({
+            variant: 'destructive',
+            title: 'Camera Error',
+            description: 'Could not initialize the camera. Please ensure it is not in use by another application.',
+          });
+        }
+        setScannerStarted(false); 
+      }
+    };
+    
+    initializeScanner();
+
     return () => {
       cleanup();
     };
-  }, [cleanup]);
+  }, [scannerStarted, cleanup, router, toast]);
 
   return (
     <>
