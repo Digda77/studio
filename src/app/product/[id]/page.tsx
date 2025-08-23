@@ -1,0 +1,93 @@
+import Image from 'next/image';
+import { notFound } from 'next/navigation';
+import { getSupplementById } from '@/lib/mock-data';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import StarRating from '@/components/star-rating';
+import RatingsHistogram from '@/components/ratings-histogram';
+import ReviewItem from '@/components/review-item';
+import { ReviewForm } from '@/components/review-form';
+
+export async function generateMetadata({ params }: { params: { id: string } }) {
+  const supplement = getSupplementById(params.id);
+  if (!supplement) {
+    return { title: 'Product Not Found' };
+  }
+  return {
+    title: `${supplement.name} by ${supplement.brand} - SuppScan`,
+    description: supplement.description,
+  };
+}
+
+export default function ProductPage({ params }: { params: { id: string } }) {
+  const supplement = getSupplementById(params.id);
+
+  if (!supplement) {
+    notFound();
+  }
+
+  const { id, name, brand, category, imageUrl, description, rating, reviewsCount, reviews } = supplement;
+
+  return (
+    <div className="container mx-auto px-4 py-8 md:py-12">
+      <div className="grid md:grid-cols-2 gap-8 md:gap-12">
+        <div className="flex justify-center items-start">
+            <Card className="overflow-hidden w-full max-w-md">
+                <Image
+                    src={imageUrl}
+                    alt={name}
+                    width={500}
+                    height={500}
+                    className="object-cover w-full aspect-square"
+                    data-ai-hint="supplement product"
+                    priority
+                />
+            </Card>
+        </div>
+        <div>
+          <Badge variant="secondary" className="mb-2">{category}</Badge>
+          <h1 className="text-3xl md:text-4xl font-headline font-bold">{name}</h1>
+          <p className="text-xl text-muted-foreground mt-1">{brand}</p>
+          <p className="mt-6 text-lg text-foreground/80">{description}</p>
+          
+          <Card className="mt-8">
+            <CardHeader>
+                <CardTitle>Overall Rating</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+                    <div className="flex flex-col items-center sm:items-start">
+                        <span className="text-5xl font-bold">{rating.toFixed(1)}</span>
+                        <StarRating rating={rating} />
+                        <p className="text-muted-foreground mt-1 text-sm">{reviewsCount} reviews</p>
+                    </div>
+                    <div className="flex-1 w-full">
+                        <RatingsHistogram reviews={reviews} />
+                    </div>
+                </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      <div className="mt-12 md:mt-16 grid md:grid-cols-2 gap-8 md:gap-12">
+        <section>
+          <h2 className="text-2xl md:text-3xl font-headline font-bold mb-6">Community Reviews</h2>
+          {reviews.length > 0 ? (
+            <div className="space-y-4">
+              {reviews.map(review => (
+                <ReviewItem key={review.id} review={review} />
+              ))}
+            </div>
+          ) : (
+            <p className="text-muted-foreground">Be the first to review this product!</p>
+          )}
+        </section>
+
+        <section className="md:sticky top-24 h-fit">
+            <ReviewForm productId={id} />
+        </section>
+      </div>
+    </div>
+  );
+}
