@@ -40,8 +40,8 @@ export default function ProductPage({ params }: { params: { id: string } }) {
                     src={imageUrl}
                     alt={name}
                     width={500}
-                    height={500}
-                    className="object-cover w-full aspect-square"
+                    height={625}
+                    className="object-cover w-full aspect-[4/5]"
                     data-ai-hint="supplement product"
                     priority
                 />
