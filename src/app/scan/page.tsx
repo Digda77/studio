@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, useEffect, useCallback } from 'react';
@@ -16,51 +15,70 @@ export default function ScanPage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [isScanning, setIsScanning] = useState(false);
   const codeReaderRef = useRef<BrowserMultiFormatReader | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
 
-  const startScan = useCallback(async () => {
-    if (videoRef.current && hasCameraPermission) {
+  const startScan = useCallback(async (videoElement: HTMLVideoElement) => {
+    if (videoElement && hasCameraPermission && !isScanning) {
+      codeReaderRef.current = new BrowserMultiFormatReader();
       try {
-        const hints = new Map();
-        const formats = [10, 11, 1, 2, 4, 7, 8, 9]; // EAN_13, EAN_8, UPC_A, UPC_E, CODE_39, CODE_128, ITF, QR_CODE
-        hints.set(DecodeHintType.POSSIBLE_FORMATS, formats);
-
-        codeReaderRef.current = new BrowserMultiFormatReader(hints);
-        
-        const controls = await codeReaderRef.current.decodeFromVideoDevice(
-          undefined,
-          videoRef.current,
-          (result, error) => {
-            if (result) {
-              console.log(`Barcode detected: ${result.getText()}`);
-              router.push(`/search?q=${result.getText()}`);
-            }
-            if (error && !(error instanceof NotFoundException)) {
-              console.error('Barcode decoding error:', error);
-            }
-          }
-        );
-
-        // Store the stream to stop it later
-        if (videoRef.current?.srcObject) {
-            streamRef.current = videoRef.current.srcObject as MediaStream;
-        }
-
         setIsScanning(true);
+        await codeReaderRef.current.decodeFromVideoElement(videoElement, (result, error) => {
+          if (result) {
+            console.log(`Barcode detected: ${result.getText()}`);
+            router.push(`/search?q=${result.getText()}`);
+            if (codeReaderRef.current) {
+                codeReaderRef.current.reset();
+            }
+            setIsScanning(false);
+          }
+          if (error && !(error instanceof NotFoundException)) {
+            console.error('Barcode decoding error:', error);
+          }
+        });
       } catch (err) {
         console.error('Failed to start scanner:', err);
+        toast({
+            variant: 'destructive',
+            title: 'Scanner Error',
+            description: 'Could not start the barcode scanner.',
+        });
+        setIsScanning(false);
       }
     }
-  }, [hasCameraPermission, router]);
+  }, [hasCameraPermission, isScanning, router, toast]);
+
+  const stopCamera = useCallback(() => {
+    if (videoRef.current && videoRef.current.srcObject) {
+      const stream = videoRef.current.srcObject as MediaStream;
+      stream.getTracks().forEach(track => track.stop());
+      videoRef.current.srcObject = null;
+    }
+    if (codeReaderRef.current) {
+        codeReaderRef.current.reset();
+        codeReaderRef.current = null;
+    }
+    setIsScanning(false);
+  }, []);
 
   useEffect(() => {
     const getCameraPermission = async () => {
       try {
-        // Just request permission, but let zxing handle the stream
         const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
         setHasCameraPermission(true);
-        // Stop the initial stream immediately, zxing will manage its own.
-        stream.getTracks().forEach(track => track.stop());
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          videoRef.current.play().then(() => {
+            if (videoRef.current) {
+              startScan(videoRef.current);
+            }
+          }).catch(err => {
+             console.error("Video play failed:", err)
+             toast({
+                variant: 'destructive',
+                title: 'Playback Error',
+                description: 'Could not play video stream.',
+             });
+          });
+        }
       } catch (error) {
         console.error('Error accessing camera:', error);
         setHasCameraPermission(false);
@@ -74,22 +92,10 @@ export default function ScanPage() {
 
     getCameraPermission();
 
-    // Cleanup on component unmount
     return () => {
-      if (codeReaderRef.current) {
-        codeReaderRef.current.reset();
-      }
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach(track => track.stop());
-      }
+      stopCamera();
     };
-  }, [toast]);
-
-  useEffect(() => {
-    if (hasCameraPermission) {
-      startScan();
-    }
-  }, [hasCameraPermission, startScan]);
+  }, [toast, stopCamera, startScan]);
 
 
   return (
