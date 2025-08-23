@@ -35,7 +35,7 @@ const BottomNavbar = () => {
         })}
         <div className="flex-1 flex justify-center items-center">
             <Button size="icon" className="w-16 h-16 rounded-full -translate-y-6 shadow-lg" asChild>
-                <Link href="/search">
+                <Link href="/scan">
                     <ScanLine className="h-8 w-8" />
                     <span className="sr-only">Scan</span>
                 </Link>
