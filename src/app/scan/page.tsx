@@ -14,18 +14,17 @@ export default function ScanPage() {
   const { toast } = useToast();
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [isScanning, setIsScanning] = useState(false);
+  const codeReaderRef = useRef(new BrowserMultiFormatReader());
 
   useEffect(() => {
-    const codeReader = new BrowserMultiFormatReader();
-
+    let stream: MediaStream | null = null;
     const getCameraPermission = async () => {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
         setHasCameraPermission(true);
 
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
-          // Set isScanning to true only after the camera is ready
           videoRef.current.onloadedmetadata = () => {
              setIsScanning(true);
           }
@@ -44,37 +43,31 @@ export default function ScanPage() {
     getCameraPermission();
 
     return () => {
-      codeReader.reset();
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+      }
+      codeReaderRef.current.reset();
     };
   }, [toast]);
   
   useEffect(() => {
     if (!isScanning || !videoRef.current) return;
     
-    const codeReader = new BrowserMultiFormatReader();
-    const controls = codeReader.decodeFromVideoElement(videoRef.current, (result, err) => {
+    const codeReader = codeReaderRef.current;
+    codeReader.decodeFromVideoElement(videoRef.current, (result, err) => {
       if (result) {
         console.log(`Barcode detected: ${result.getText()}`);
         router.push(`/search?q=${result.getText()}`);
-        setIsScanning(false); // Stop scanning after a successful read
+        setIsScanning(false);
       }
       if (err && !(err instanceof NotFoundException)) {
         console.error('Barcode decoding error:', err);
-        toast({
-          variant: 'destructive',
-          title: 'Scanning Error',
-          description: 'Could not decode barcode. Please try again.',
-        });
+        // Only show toast on significant errors, not every failed scan attempt
       }
     });
 
     return () => {
-        // Correctly clean up the video stream and controls
-        if (videoRef.current && videoRef.current.srcObject) {
-            const stream = videoRef.current.srcObject as MediaStream;
-            stream.getTracks().forEach(track => track.stop());
-        }
-        controls.stop();
+        codeReader.reset();
     }
 
   }, [isScanning, router, toast]);
