@@ -11,6 +11,7 @@ import {
   CarouselPrevious,
 } from '@/components/ui/carousel';
 import Logo from '@/components/logo';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 export default function Home() {
   const popularSupplements = supplements.filter(s => s.rating >= 4.2).slice(0, 8);
@@ -19,8 +20,9 @@ export default function Home() {
 
   return (
     <div className="flex flex-col">
-       <header className="p-4 border-b bg-card">
+       <header className="p-4 border-b bg-card flex justify-between items-center">
          <Logo />
+         <ThemeToggle />
       </header>
       <div className="px-4 py-8 md:py-12">
         <section className="text-center mb-12 md:mb-16">
