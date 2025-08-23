@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { BrowserMultiFormatReader, NotFoundException, DecodeHintType } from '@zxing/library';
+import { BrowserMultiFormatReader, NotFoundException } from '@zxing/library';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { Videotape } from 'lucide-react';
@@ -16,70 +16,66 @@ export default function ScanPage() {
   const [isScanning, setIsScanning] = useState(false);
   const codeReaderRef = useRef<BrowserMultiFormatReader | null>(null);
 
-  const startScan = useCallback(async (videoElement: HTMLVideoElement) => {
-    if (videoElement && hasCameraPermission && !isScanning) {
-      codeReaderRef.current = new BrowserMultiFormatReader();
-      try {
-        setIsScanning(true);
-        await codeReaderRef.current.decodeFromVideoElement(videoElement, (result, error) => {
-          if (result) {
-            console.log(`Barcode detected: ${result.getText()}`);
-            router.push(`/search?q=${result.getText()}`);
-            if (codeReaderRef.current) {
-                codeReaderRef.current.reset();
-            }
-            setIsScanning(false);
-          }
-          if (error && !(error instanceof NotFoundException)) {
-            console.error('Barcode decoding error:', error);
-          }
-        });
-      } catch (err) {
-        console.error('Failed to start scanner:', err);
-        toast({
-            variant: 'destructive',
-            title: 'Scanner Error',
-            description: 'Could not start the barcode scanner.',
-        });
-        setIsScanning(false);
-      }
-    }
-  }, [hasCameraPermission, isScanning, router, toast]);
-
-  const stopCamera = useCallback(() => {
-    if (videoRef.current && videoRef.current.srcObject) {
-      const stream = videoRef.current.srcObject as MediaStream;
-      stream.getTracks().forEach(track => track.stop());
-      videoRef.current.srcObject = null;
-    }
+  const stopScan = useCallback(() => {
     if (codeReaderRef.current) {
-        codeReaderRef.current.reset();
-        codeReaderRef.current = null;
+      codeReaderRef.current.reset();
+      codeReaderRef.current = null;
+    }
+    if (videoRef.current?.srcObject) {
+      const stream = videoRef.current.srcObject as MediaStream;
+      stream.getTracks().forEach((track) => track.stop());
+      videoRef.current.srcObject = null;
     }
     setIsScanning(false);
   }, []);
-
+  
+  const startScan = useCallback(async (videoEl: HTMLVideoElement, reader: BrowserMultiFormatReader) => {
+    try {
+      await reader.decodeFromVideoElement(videoEl, (result, error) => {
+        if (result) {
+          stopScan();
+          router.push(`/search?q=${result.getText()}`);
+        }
+        if (error && !(error instanceof NotFoundException)) {
+          console.error('Barcode decoding error:', error);
+        }
+      });
+    } catch (err) {
+      console.error('DecodeFromVideoElement error:', err);
+      toast({
+        variant: 'destructive',
+        title: 'Scanner Error',
+        description: 'An unexpected error occurred while scanning.',
+      });
+    }
+  }, [router, stopScan, toast]);
+  
   useEffect(() => {
-    const getCameraPermission = async () => {
+    let reader: BrowserMultiFormatReader | null = null;
+    let isMounted = true;
+
+    const initScanner = async () => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-        setHasCameraPermission(true);
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          videoRef.current.play().then(() => {
-            if (videoRef.current) {
-              startScan(videoRef.current);
-            }
-          }).catch(err => {
-             console.error("Video play failed:", err)
-             toast({
-                variant: 'destructive',
-                title: 'Playback Error',
-                description: 'Could not play video stream.',
-             });
-          });
+        if (!isMounted || !videoRef.current) {
+          stream.getTracks().forEach(track => track.stop());
+          return;
         }
+
+        setHasCameraPermission(true);
+        videoRef.current.srcObject = stream;
+        
+        await videoRef.current.play();
+
+        if (!isMounted) return;
+
+        reader = new BrowserMultiFormatReader();
+        codeReaderRef.current = reader;
+        setIsScanning(true);
+        startScan(videoRef.current, reader);
+
       } catch (error) {
+        if (!isMounted) return;
         console.error('Error accessing camera:', error);
         setHasCameraPermission(false);
         toast({
@@ -90,12 +86,19 @@ export default function ScanPage() {
       }
     };
 
-    getCameraPermission();
+    initScanner();
 
     return () => {
-      stopCamera();
+      isMounted = false;
+      if (reader) {
+        reader.reset();
+      }
+      if (videoRef.current?.srcObject) {
+        const stream = videoRef.current.srcObject as MediaStream;
+        stream.getTracks().forEach((track) => track.stop());
+      }
     };
-  }, [toast, stopCamera, startScan]);
+  }, [startScan, toast]);
 
 
   return (
