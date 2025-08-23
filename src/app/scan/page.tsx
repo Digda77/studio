@@ -105,7 +105,7 @@ export default function ScanPage() {
           <div className="absolute bottom-4 left-4 right-4 bg-black/50 p-3 rounded-lg text-white text-center text-sm">
             {hasCameraPermission === null && "Requesting camera access..."}
             {hasCameraPermission === true && (isScanning ? "Point your camera at a barcode" : "Initializing scanner...")}
-            {hasCameraEpermission === false && "Camera permission was not granted."}
+            {hasCameraPermission === false && "Camera permission was not granted."}
           </div>
         </div>
         
