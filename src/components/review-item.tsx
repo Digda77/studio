@@ -1,3 +1,6 @@
+'use client';
+
+import { useState, useEffect } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import StarRating from './star-rating';
@@ -38,6 +41,12 @@ const renderRating = (rating: number | ReviewRatings) => {
 
 const ReviewItem = ({ review }: ReviewItemProps) => {
   const authorInitials = review.author.split(' ').map(n => n[0]).join('');
+  const [formattedDate, setFormattedDate] = useState('');
+
+  useEffect(() => {
+    // Format date on the client-side to avoid hydration mismatch
+    setFormattedDate(new Date(review.date).toLocaleDateString());
+  }, [review.date]);
 
   return (
     <div className="flex space-x-4 py-6 border-b last:border-b-0">
@@ -49,7 +58,7 @@ const ReviewItem = ({ review }: ReviewItemProps) => {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between">
           <div>
             <h4 className="font-semibold text-lg">{review.author}</h4>
-            <p className="text-sm text-muted-foreground">{new Date(review.date).toLocaleDateString()}</p>
+            <p className="text-sm text-muted-foreground">{formattedDate}</p>
           </div>
           <div className="mt-2 sm:mt-0">
              {renderRating(review.rating)}
