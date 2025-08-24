@@ -1,7 +1,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import StarRating from './star-rating';
-import { Bot, AlertTriangle } from 'lucide-react';
+import { Bot } from 'lucide-react';
 import type { Review, ReviewRatings } from '@/types';
 
 interface ReviewItemProps {
@@ -17,7 +17,7 @@ const renderRating = (rating: number | ReviewRatings) => {
     return (
         <div className="flex flex-col gap-2">
              <div className="flex items-center gap-2">
-                <span className="font-semibold text-sm w-28">Overall:</span>
+                <span className="font-semibold text-sm w-28">Gesamt:</span>
                 <StarRating rating={overallRating} />
             </div>
             <div className="flex items-center gap-2">
