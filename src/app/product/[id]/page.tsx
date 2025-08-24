@@ -13,7 +13,7 @@ import SimpleHeader from '@/components/simple-header';
 import { Button } from '@/components/ui/button';
 import { Heart } from 'lucide-react';
 import { useWishlist } from '@/hooks/use-wishlist';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, use } from 'react';
 
 export default function ProductPage({ params }: { params: { id: string } }) {
   const { wishlist, addToWishlist, removeFromWishlist } = useWishlist();
@@ -25,7 +25,8 @@ export default function ProductPage({ params }: { params: { id: string } }) {
   
   // Note: In newer Next.js versions, you might use React.use(params) here if params were a promise.
   // For this component structure, direct access is currently acceptable.
-  const supplement = getSupplementById(params.id);
+  const resolvedParams = use(Promise.resolve(params));
+  const supplement = getSupplementById(resolvedParams.id);
 
   if (!supplement) {
     notFound();
