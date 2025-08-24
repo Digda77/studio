@@ -59,6 +59,7 @@ export const supplements: Supplement[] = [
     description: 'The world\'s best-selling whey protein. It delivers 24g of whey protein to support muscle growth. After training, your body uses protein to help repair and rebuild muscle fibers.',
     reviews: reviews['1'],
     barcode: '748927053355',
+    imageHint: 'protein powder',
   },
   {
     id: '2',
@@ -70,6 +71,7 @@ export const supplements: Supplement[] = [
     reviews: reviews['2'],
     isNew: true,
     barcode: '733739003724',
+    imageHint: 'vitamin bottle',
   },
   {
     id: '3',
@@ -80,6 +82,7 @@ export const supplements: Supplement[] = [
     description: 'One of the most highly researched forms of creatine in the world — our hard-hitting powder is scientifically proven to increase physical performance.',
     reviews: reviews['3'],
     barcode: '5056104506822',
+    imageHint: 'creatine powder',
   },
   {
     id: '4',
@@ -90,6 +93,7 @@ export const supplements: Supplement[] = [
     description: 'A powerful blend of nutritious greens, phytonutrient-packed fruits, and vegetables, digestive enzymes and probiotics.',
     reviews: reviews['4'],
     barcode: '829835000010',
+    imageHint: 'greens powder',
   },
   {
     id: '5',
@@ -101,6 +105,7 @@ export const supplements: Supplement[] = [
     reviews: reviews['5'],
     isNew: true,
     barcode: '768990017906',
+    imageHint: 'fish oil',
   },
   {
     id: '6',
@@ -111,6 +116,7 @@ export const supplements: Supplement[] = [
     description: 'Promotes stress relief and calmness. Supports your stress and energy levels. USDA certified organic, Non-GMO.',
     reviews: reviews['6'],
     barcode: '605069002015',
+    imageHint: 'herbal supplement',
   },
     {
     id: '7',
@@ -121,6 +127,7 @@ export const supplements: Supplement[] = [
     description: 'Unique combination of Aminos and Caffeine. Mix up Essential Amino Energy anytime you want a fruit flavored or coffee house inspired boost of energy and alertness.',
     reviews: reviews['7'],
     barcode: '748927029992',
+    imageHint: 'amino energy',
   },
   {
     id: '8',
@@ -132,6 +139,7 @@ export const supplements: Supplement[] = [
     reviews: reviews['8'],
     isNew: true,
     barcode: '849432007683',
+    imageHint: 'BCAA powder',
   },
 ].map(s => ({...s, rating: calculateOverallRating(s.reviews), reviewsCount: s.reviews.length}));
 

@@ -20,7 +20,7 @@ const ProductCard = ({ supplement }: ProductCardProps) => {
             width={1600}
             height={900}
             className="rounded-t-lg aspect-[16/9] object-cover"
-            data-ai-hint="supplement product"
+            data-ai-hint={supplement.imageHint || 'supplement product'}
           />
           {supplement.isNew && (
             <Badge className="absolute top-4 right-4 bg-accent text-accent-foreground">New</Badge>

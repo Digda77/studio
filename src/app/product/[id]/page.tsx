@@ -32,7 +32,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
     }
   };
 
-  const { id, name, brand, category, imageUrl, description, rating, reviewsCount, reviews } = supplement;
+  const { id, name, brand, category, imageUrl, description, rating, reviewsCount, reviews, imageHint } = supplement;
 
   return (
     <>
@@ -47,7 +47,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
                     width={1600}
                     height={900}
                     className="object-cover w-full aspect-[16/9]"
-                    data-ai-hint="supplement product"
+                    data-ai-hint={imageHint || 'supplement product'}
                     priority
                 />
             </Card>

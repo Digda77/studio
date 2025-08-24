@@ -30,4 +30,5 @@ export interface Supplement {
   reviews: Review[];
   isNew?: boolean;
   barcode: string;
+  imageHint?: string;
 }
