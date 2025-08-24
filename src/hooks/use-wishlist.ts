@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
@@ -11,12 +11,15 @@ type WishlistState = {
 
 export const useWishlist = create<WishlistState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       wishlist: [],
-      addToWishlist: (productId) =>
-        set((state) => ({
-          wishlist: [...state.wishlist, productId],
-        })),
+      addToWishlist: (productId) => {
+        if (!get().wishlist.includes(productId)) {
+            set((state) => ({
+              wishlist: [...state.wishlist, productId],
+            }));
+        }
+      },
       removeFromWishlist: (productId) =>
         set((state) => ({
           wishlist: state.wishlist.filter((id) => id !== productId),
@@ -24,7 +27,6 @@ export const useWishlist = create<WishlistState>()(
     }),
     {
       name: 'wishlist-storage', // name of the item in storage (must be unique)
-      storage: createJSONStorage(() => localStorage), // (optional) by default, 'localStorage' is used
     }
   )
 );

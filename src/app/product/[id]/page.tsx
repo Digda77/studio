@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { getSupplementById, supplements } from '@/lib/mock-data';
+import { getSupplementById } from '@/lib/mock-data';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import StarRating from '@/components/star-rating';
@@ -13,9 +13,16 @@ import SimpleHeader from '@/components/simple-header';
 import { Button } from '@/components/ui/button';
 import { Heart } from 'lucide-react';
 import { useWishlist } from '@/hooks/use-wishlist';
+import { useEffect, useState } from 'react';
 
 export default function ProductPage({ params }: { params: { id: string } }) {
   const { wishlist, addToWishlist, removeFromWishlist } = useWishlist();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   const supplement = getSupplementById(params.id);
 
   if (!supplement) {
@@ -51,14 +58,16 @@ export default function ProductPage({ params }: { params: { id: string } }) {
                     priority
                 />
             </Card>
-             <Button 
-              variant={isWishlisted ? 'default' : 'outline'} 
-              onClick={handleWishlistToggle}
-              className="w-full max-w-sm"
-            >
-              <Heart className={`mr-2 h-5 w-5 ${isWishlisted ? 'fill-current' : ''}`} />
-              {isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
-            </Button>
+            {isClient && (
+              <Button 
+                variant={isWishlisted ? 'default' : 'outline'} 
+                onClick={handleWishlistToggle}
+                className="w-full max-w-sm"
+              >
+                <Heart className={`mr-2 h-5 w-5 ${isWishlisted ? 'fill-current' : ''}`} />
+                {isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
+              </Button>
+            )}
         </div>
         <div className="px-2">
           <Badge variant="secondary" className="mb-2">{category}</Badge>
