@@ -9,6 +9,7 @@ import ReviewItem from '@/components/review-item';
 import { ReviewForm } from '@/components/review-form';
 import SimpleHeader from '@/components/simple-header';
 import WishlistButton from './wishlist-button';
+import ExpertAnalysis from './expert-analysis';
 
 export default function ProductDetails({ productId }: { productId: string }) {
   const supplement = getSupplementById(productId);
@@ -65,17 +66,20 @@ export default function ProductDetails({ productId }: { productId: string }) {
       </div>
 
       <div className="mt-12 md:mt-16 grid md:grid-cols-2 gap-8 md:gap-12">
-        <section>
-          <h2 className="text-xl md:text-3xl font-headline font-bold mb-6">Community Reviews</h2>
-          {reviews.length > 0 ? (
-            <div className="space-y-4">
-              {reviews.map(review => (
-                <ReviewItem key={review.id} review={review} />
-              ))}
+        <section className="space-y-8">
+            <ExpertAnalysis name={name} category={category} description={description} />
+            <div>
+              <h2 className="text-xl md:text-3xl font-headline font-bold mb-6">Community Reviews</h2>
+              {reviews.length > 0 ? (
+                <div className="space-y-4">
+                  {reviews.map(review => (
+                    <ReviewItem key={review.id} review={review} />
+                  ))}
+                </div>
+              ) : (
+                <p className="text-muted-foreground">Be the first to review this product!</p>
+              )}
             </div>
-          ) : (
-            <p className="text-muted-foreground">Be the first to review this product!</p>
-          )}
         </section>
 
         <section className="md:sticky top-24 h-fit">
