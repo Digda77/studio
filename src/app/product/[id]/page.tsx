@@ -22,7 +22,9 @@ export default function ProductPage({ params }: { params: { id: string } }) {
   useEffect(() => {
     setIsClient(true);
   }, []);
-
+  
+  // Note: In newer Next.js versions, you might use React.use(params) here if params were a promise.
+  // For this component structure, direct access is currently acceptable.
   const supplement = getSupplementById(params.id);
 
   if (!supplement) {
