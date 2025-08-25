@@ -10,7 +10,7 @@ const navLinks = [
   { href: '/', label: 'Home', icon: Home },
   { href: '/search', label: 'Search', icon: Search },
   { href: '/wishlist', label: 'Wishlist', icon: Heart },
-  { href: '#', label: 'Profile', icon: User },
+  { href: '/profile', label: 'Profile', icon: User },
 ];
 
 const NavLink = ({ href, label, icon: Icon }: typeof navLinks[number]) => {
