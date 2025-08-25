@@ -30,13 +30,20 @@ const ProfileLink = ({ href, icon: Icon, label, onClick }: { href?: string, icon
 
 export default function ProfilePage() {
     const router = useRouter();
-    const { isAuthenticated, user, logout } = useAuth();
+    const { isAuthenticated, user, login, logout } = useAuth();
     
     useEffect(() => {
         if (!isAuthenticated) {
-            router.replace('/login');
+            // Automatically log in the mock user if not authenticated
+            try {
+                login('alex.doe@example.com', 'password123');
+            } catch (error) {
+                // If login fails for some reason, redirect to login page as a fallback
+                console.error("Auto-login failed:", error);
+                router.replace('/login');
+            }
         }
-    }, [isAuthenticated, router]);
+    }, [isAuthenticated, login, router]);
     
     const handleLogout = () => {
         logout();
@@ -44,7 +51,7 @@ export default function ProfilePage() {
     }
 
     if (!user) {
-        // This will be briefly visible while redirecting
+        // This will be briefly visible while auto-logging in or redirecting
         return (
              <>
                 <SimpleHeader title="Profile" />
