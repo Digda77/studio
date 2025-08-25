@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -5,15 +6,11 @@ import { usePathname } from 'next/navigation';
 import { Home, Search, ScanLine, User, Heart } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from './ui/button';
+import { useAuth } from '@/hooks/use-auth';
+import { useEffect, useState } from 'react';
 
-const navLinks = [
-  { href: '/', label: 'Home', icon: Home },
-  { href: '/search', label: 'Search', icon: Search },
-  { href: '/wishlist', label: 'Wishlist', icon: Heart },
-  { href: '/profile', label: 'Profile', icon: User },
-];
 
-const NavLink = ({ href, label, icon: Icon }: typeof navLinks[number]) => {
+const NavLink = ({ href, label, icon: Icon }: { href: string, label: string, icon: React.ElementType }) => {
   const pathname = usePathname();
   const isActive = (pathname === '/' && href === '/') || (href !== '/' && pathname.startsWith(href));
 
@@ -34,6 +31,20 @@ const NavLink = ({ href, label, icon: Icon }: typeof navLinks[number]) => {
 
 
 const BottomNavbar = () => {
+  const { isAuthenticated } = useAuth();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true)
+  }, [])
+  
+  const navLinks = [
+    { href: '/', label: 'Home', icon: Home },
+    { href: '/search', label: 'Search', icon: Search },
+    { href: '/wishlist', label: 'Wishlist', icon: Heart },
+    { href: isClient && isAuthenticated ? '/profile' : '/login', label: 'Profile', icon: User },
+  ];
+
   const leftLinks = navLinks.slice(0, 2);
   const rightLinks = navLinks.slice(2);
 

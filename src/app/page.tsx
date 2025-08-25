@@ -1,3 +1,6 @@
+
+'use client';
+
 import Link from 'next/link';
 import { ArrowRight, Flame, Sparkles, User } from 'lucide-react';
 import { supplements } from '@/lib/mock-data';
@@ -7,13 +10,20 @@ import {
   Carousel,
   CarouselContent,
   CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
 } from '@/components/ui/carousel';
 import Logo from '@/components/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { useAuth } from '@/hooks/use-auth';
+import { useEffect, useState } from 'react';
 
 export default function Home() {
+  const { isAuthenticated } = useAuth();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true)
+  }, [])
+
   const popularSupplements = supplements.filter(s => s.rating >= 4.2).slice(0, 8);
   const newArrivals = supplements.filter(s => s.isNew).slice(0, 8);
   const forYou = [...supplements].sort(() => 0.5 - Math.random()).slice(0, 8); // Random for demo
@@ -25,7 +35,7 @@ export default function Home() {
          <div className="flex items-center gap-2">
             <ThemeToggle />
             <Button variant="outline" size="icon" asChild>
-                <Link href="/profile">
+                <Link href={isClient && isAuthenticated ? "/profile" : "/login"}>
                     <User />
                     <span className="sr-only">Profile</span>
                 </Link>
