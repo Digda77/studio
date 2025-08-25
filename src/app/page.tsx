@@ -15,18 +15,21 @@ import Logo from '@/components/logo';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { useAuth } from '@/hooks/use-auth';
 import { useEffect, useState } from 'react';
+import type { Supplement } from '@/types';
 
 export default function Home() {
   const { isAuthenticated } = useAuth();
   const [isClient, setIsClient] = useState(false);
+  const [forYou, setForYou] = useState<Supplement[]>([]);
 
   useEffect(() => {
-    setIsClient(true)
-  }, [])
+    setIsClient(true);
+    // Shuffle supplements for the "For You" section only on the client
+    setForYou([...supplements].sort(() => 0.5 - Math.random()).slice(0, 8));
+  }, []);
 
   const popularSupplements = supplements.filter(s => s.rating >= 4.2).slice(0, 8);
   const newArrivals = supplements.filter(s => s.isNew).slice(0, 8);
-  const forYou = [...supplements].sort(() => 0.5 - Math.random()).slice(0, 8); // Random for demo
 
   return (
     <div className="flex flex-col">
